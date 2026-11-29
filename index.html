@@ -4,10 +4,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <link rel="icon" href="icon-192.png" />
-    <link rel="manifest" href="manifest.json" />
-    <meta name="theme-color" content="#0c6b5c" />
+    <link rel="icon" href="data:," />
     <title>فهرس القطع الإلكترونية</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <style>
       :root {
         --bg: #eef2f0;
@@ -57,14 +58,25 @@
 
       .wrap { max-width: 680px; margin: 0 auto; padding: 18px 14px 0; }
 
-      header.page-head { margin-bottom: 14px; }
+      header.page-head {
+        margin-bottom: 14px;
+        background: #6d28d9;
+        border-radius: var(--radius);
+        padding: 18px 16px;
+        text-align: center;
+        box-shadow: var(--shadow);
+      }
       header.page-head h1 {
-        margin: 0 0 4px;
+        margin: 0;
         font-size: 1.55rem;
         font-weight: 700;
         letter-spacing: -0.01em;
+        color: #ffffff;
       }
-      header.page-head p { margin: 0; color: var(--ink-soft); font-size: 0.95rem; }
+      header.page-head p { margin: 0; color: #e9e2fb; font-size: 0.95rem; }
+      @media (prefers-color-scheme: dark) {
+        header.page-head { background: #5b21b6; }
+      }
 
       /* Stats */
       .stats {
@@ -1170,6 +1182,5 @@
         render();
       })();
     </script>
-  <script>if("serviceWorker"in navigator){navigator.serviceWorker.register("sw.js").catch(function(){});}</script>
-</body>
+  </body>
 </html>
