@@ -1,0 +1,1175 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="icon-192.png" />
+    <link rel="manifest" href="manifest.json" />
+    <meta name="theme-color" content="#0c6b5c" />
+    <title>فهرس القطع الإلكترونية</title>
+    <style>
+      :root {
+        --bg: #eef2f0;
+        --surface: #ffffff;
+        --surface-2: #e4ebe8;
+        --ink: #152420;
+        --ink-soft: #4c5f58;
+        --line: #d3ddd8;
+        --accent: #0c6b5c;
+        --accent-strong: #095447;
+        --accent-soft: #d9ede8;
+        --warn-bg: #fbe9e4;
+        --warn-ink: #a3351f;
+        --danger: #b3371f;
+        --shadow: 0 10px 30px rgba(16, 42, 36, 0.14);
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0e1512;
+          --surface: #182220;
+          --surface-2: #22302c;
+          --ink: #e8f1ed;
+          --ink-soft: #9db4ab;
+          --line: #2c3d38;
+          --accent: #2ea88f;
+          --accent-strong: #4cc3ab;
+          --accent-soft: #173b33;
+          --warn-bg: #3d2019;
+          --warn-ink: #f0a58e;
+          --danger: #e07a5f;
+          --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+        line-height: 1.55;
+        padding-bottom: 130px;
+      }
+      button, input, select { font: inherit; color: inherit; }
+      button { cursor: pointer; }
+
+      .wrap { max-width: 680px; margin: 0 auto; padding: 18px 14px 0; }
+
+      header.page-head { margin-bottom: 14px; }
+      header.page-head h1 {
+        margin: 0 0 4px;
+        font-size: 1.55rem;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+      header.page-head p { margin: 0; color: var(--ink-soft); font-size: 0.95rem; }
+
+      /* Stats */
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 7px;
+        margin: 10px 0;
+      }
+      .stat {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 7px 3px 6px;
+        text-align: center;
+      }
+      .stat b { display: block; font-size: 1.02rem; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+      .stat span { display: block; font-size: 0.66rem; line-height: 1.35; color: var(--ink-soft); }
+
+      /* Search + filters */
+      .tools { position: sticky; top: 0; z-index: 20; background: var(--bg); padding: 6px 0 10px; }
+      .search-box { position: relative; }
+      .search-box svg {
+        position: absolute; inset-inline-start: 12px; top: 50%;
+        transform: translateY(-50%); width: 20px; height: 20px;
+        color: var(--ink-soft); pointer-events: none;
+      }
+      .search-box input {
+        width: 100%;
+        min-height: 48px;
+        padding: 10px 42px 10px 14px;
+        border: 1.5px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--surface);
+        font-size: 1rem;
+      }
+      .search-box input:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+      .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+      .chip {
+        min-height: 38px;
+        padding: 6px 14px;
+        border-radius: 999px;
+        border: 1.5px solid var(--line);
+        background: var(--surface);
+        font-size: 0.88rem;
+        font-weight: 500;
+        display: inline-flex; align-items: center; gap: 6px;
+      }
+      .chip svg { width: 15px; height: 15px; flex: none; }
+      .groups-btn {
+        margin-top: 10px;
+        min-height: 36px; padding: 5px 12px;
+        border: 1.5px dashed var(--line); border-radius: 999px;
+        background: transparent; color: var(--ink-soft);
+        font-size: 0.84rem; font-weight: 600;
+        display: inline-flex; align-items: center; gap: 6px;
+      }
+      .groups-btn svg { width: 15px; height: 15px; }
+      .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+      @media (prefers-color-scheme: dark) {
+        .chip[aria-pressed="true"] { color: #06231d; background: var(--accent-strong); border-color: var(--accent-strong); }
+      }
+
+      /* Parts list — store-style grid: square photo, name / qty / price below */
+      .list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 6px; }
+      @media (min-width: 560px) { .list { grid-template-columns: repeat(3, 1fr); } }
+      .part {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .group-tile {
+        width: 76px; height: 76px; flex: none;
+        border-radius: 14px;
+        background: var(--accent-soft); color: var(--accent-strong);
+        display: grid; place-items: center;
+      }
+      .part .group-tile {
+        width: 100%; height: auto; aspect-ratio: 1 / 1;
+        border-radius: 12px;
+        background: #fff; border: 1px solid var(--line);
+      }
+      .part .group-tile:not(.has-photo) { background: var(--accent-soft); border-color: transparent; }
+      .group-tile svg { width: 34px; height: 34px; }
+      .part .group-tile svg { width: 58px; height: 58px; }
+      .part-info { text-align: center; display: flex; flex-direction: column; gap: 3px; }
+      .part-meta { font-size: 0.88rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+      .part-meta b { color: var(--ink); font-weight: 700; }
+      .btn-edit {
+        flex: 1; min-height: 30px; padding: 4px 8px;
+        border: 1.5px solid var(--accent); border-radius: 8px;
+        background: var(--accent-soft); color: var(--accent-strong);
+        font-size: 0.8rem; font-weight: 700;
+        display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      }
+      .btn-edit svg { width: 14px; height: 14px; flex: none; }
+      .group-tile.has-photo { padding: 0; overflow: hidden; background: #fff; border: 1.5px solid var(--line); cursor: zoom-in; }
+      .group-tile img { width: 100%; height: 100%; object-fit: contain; display: block; background: #fff; }
+      .chip img { width: 36px; height: 36px; border-radius: 9px; object-fit: contain; flex: none; display: block; background: #fff; border: 1px solid var(--line); }
+      .group-row .group-tile { aspect-ratio: auto; }
+      .photo-box {
+        display: flex; align-items: center; gap: 12px;
+        border: 1.5px dashed var(--line); border-radius: 12px;
+        background: var(--bg); padding: 10px;
+      }
+      .photo-preview {
+        width: 108px; height: 108px; flex: none;
+        border-radius: 14px; overflow: hidden;
+        background: #fff; color: var(--accent-strong);
+        border: 1.5px solid var(--line);
+        display: grid; place-items: center;
+      }
+      .photo-preview svg { width: 40px; height: 40px; }
+      .photo-preview img { width: 100%; height: 100%; object-fit: contain; display: block; background: #fff; cursor: zoom-in; }
+      .photo-actions { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+      .btn-photo {
+        min-height: 44px; padding: 8px 12px;
+        border: none; border-radius: 10px;
+        background: var(--accent); color: #fff;
+        font-size: 0.9rem; font-weight: 700;
+        display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+        cursor: pointer; text-align: center;
+      }
+      @media (prefers-color-scheme: dark) { .btn-photo { color: #06231d; background: var(--accent-strong); } }
+      .btn-photo svg { width: 18px; height: 18px; flex: none; }
+      .btn-photo-remove {
+        min-height: 38px; padding: 6px 12px;
+        border: 1.5px solid var(--line); border-radius: 10px;
+        background: transparent; font-size: 0.85rem; font-weight: 600; color: var(--danger);
+      }
+      .part-main { flex: 1 1 auto; min-width: 0; }
+      .part-name { font-weight: 600; font-size: 0.9rem; overflow-wrap: anywhere; }
+      .part-total {
+        text-align: center; font-size: 0.8rem; line-height: 1.3;
+        color: var(--ink-soft); font-variant-numeric: tabular-nums; margin-top: 2px;
+      }
+      .part-total b { color: var(--accent-strong); font-weight: 700; }
+      .part-price { margin-top: 5px; font-size: 0.86rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+      .part-price b { color: var(--ink); font-weight: 700; }
+      .part-price .p-total { color: var(--accent-strong); }
+      .part-loc {
+        display: inline-flex; align-items: center; gap: 5px;
+        margin-top: 4px;
+        font-size: 0.82rem; color: var(--ink-soft);
+        background: var(--surface-2);
+        border-radius: 999px; padding: 2px 10px;
+      }
+      .part-loc svg { width: 13px; height: 13px; flex: none; }
+      .badge-out {
+        display: inline-block; margin-inline-start: 6px;
+        background: var(--warn-bg); color: var(--warn-ink);
+        font-size: 0.75rem; font-weight: 700;
+        border-radius: 999px; padding: 1px 9px; vertical-align: middle;
+      }
+      .stepper {
+        display: flex; align-items: center; gap: 2px;
+        background: var(--surface-2);
+        border-radius: 999px; padding: 3px;
+        flex: none;
+      }
+      .stepper button {
+        width: 38px; height: 38px;
+        border: none; border-radius: 999px;
+        background: var(--surface);
+        font-size: 1.25rem; font-weight: 700; line-height: 1;
+        display: grid; place-items: center;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+      }
+      .stepper button:disabled { opacity: 0.35; box-shadow: none; }
+      .stepper .qty {
+        min-width: 40px; text-align: center;
+        font-weight: 700; font-size: 1.05rem; font-variant-numeric: tabular-nums;
+      }
+      .part-actions { display: flex; flex-direction: row; gap: 6px; margin-top: auto; align-items: stretch; }
+      .part-actions .icon-btn { width: 30px; height: auto; min-height: 30px; flex: none; border-radius: 8px; }
+      .part-actions .icon-btn svg { width: 15px; height: 15px; }
+      .icon-btn {
+        width: 38px; height: 38px;
+        border: 1px solid var(--line); border-radius: 10px;
+        background: transparent; display: grid; place-items: center;
+        color: var(--ink-soft);
+      }
+      .icon-btn svg { width: 18px; height: 18px; }
+      .icon-btn.danger { color: var(--danger); }
+
+      /* Empty states */
+      .empty {
+        text-align: center;
+        padding: 44px 20px;
+        background: var(--surface);
+        border: 1.5px dashed var(--line);
+        border-radius: var(--radius);
+        color: var(--ink-soft);
+      }
+      .empty svg { width: 52px; height: 52px; margin-bottom: 10px; color: var(--accent); }
+      .empty h2 { margin: 0 0 6px; color: var(--ink); font-size: 1.15rem; }
+      .empty p { margin: 0; font-size: 0.92rem; }
+      .hidden { display: none !important; }
+
+      /* Add button (fixed) */
+      .add-bar {
+        position: fixed; inset-inline: 0; bottom: 0; z-index: 30;
+        padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+        background: linear-gradient(to top, var(--bg) 78%, transparent);
+        pointer-events: none;
+      }
+      .add-bar .btn-add { pointer-events: auto; }
+      .add-bar .inner { max-width: 680px; margin: 0 auto; }
+      .btn-add {
+        width: 100%; min-height: 54px;
+        border: none; border-radius: var(--radius);
+        background: var(--accent); color: #fff;
+        font-size: 1.05rem; font-weight: 700;
+        display: flex; align-items: center; justify-content: center; gap: 8px;
+        box-shadow: var(--shadow);
+      }
+      .btn-add:active { background: var(--accent-strong); }
+      @media (prefers-color-scheme: dark) { .btn-add { color: #06231d; background: var(--accent-strong); } }
+
+      /* Backup row */
+      .backup {
+        margin-top: 22px; padding-top: 16px;
+        border-top: 1px solid var(--line);
+        display: flex; gap: 10px; flex-wrap: wrap;
+      }
+      .backup button, .backup label {
+        min-height: 44px; padding: 8px 16px;
+        border: 1.5px solid var(--line); border-radius: 10px;
+        background: var(--surface); font-size: 0.9rem; font-weight: 500;
+        display: inline-flex; align-items: center; gap: 7px; cursor: pointer;
+      }
+      .backup svg { width: 17px; height: 17px; }
+      .backup-note { width: 100%; margin: 2px 0 0; font-size: 0.82rem; color: var(--ink-soft); }
+
+      /* Sheet / modal */
+      .overlay {
+        position: fixed; inset: 0; z-index: 50;
+        background: rgba(8, 18, 15, 0.55);
+        display: flex; align-items: flex-end; justify-content: center;
+      }
+      @media (min-width: 560px) { .overlay { align-items: center; padding: 20px; } }
+      .sheet {
+        background: var(--surface);
+        width: 100%; max-width: 520px;
+        border-radius: 20px 20px 0 0;
+        padding: 20px 18px calc(18px + env(safe-area-inset-bottom));
+        box-shadow: var(--shadow);
+        max-height: 92vh; overflow-y: auto;
+      }
+      @media (min-width: 560px) { .sheet { border-radius: 20px; } }
+      .sheet h2 { margin: 0 0 14px; font-size: 1.2rem; }
+      .field { margin-bottom: 14px; }
+      .field label { display: block; font-weight: 600; font-size: 0.92rem; margin-bottom: 6px; }
+      .field input {
+        width: 100%; min-height: 50px;
+        padding: 10px 13px;
+        border: 1.5px solid var(--line); border-radius: 12px;
+        background: var(--bg); font-size: 1rem;
+      }
+      .field input:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+      .qty-field { display: flex; align-items: center; gap: 10px; }
+      .qty-field .stepper { padding: 4px; }
+      .qty-field .stepper button { width: 46px; height: 46px; font-size: 1.4rem; }
+      .qty-field .stepper .qty { min-width: 52px; font-size: 1.2rem; }
+      .qty-field input[type="number"] { width: 92px; text-align: center; }
+      .total-box {
+        display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        background: var(--accent-soft);
+        border-radius: 12px; padding: 12px 14px; margin-bottom: 14px;
+      }
+      .total-box span { font-size: 0.9rem; font-weight: 600; color: var(--ink-soft); }
+      .total-box b { font-size: 1.2rem; font-weight: 700; color: var(--accent-strong); font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .icon-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+      .icon-opt {
+        min-height: 62px; padding: 7px 2px 5px;
+        border: 1.5px solid var(--line); border-radius: 12px;
+        background: var(--bg); color: var(--ink-soft);
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+        font-size: 0.7rem; font-weight: 600;
+      }
+      .icon-opt svg { width: 24px; height: 24px; }
+      .icon-opt[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-strong); }
+      .field-hint { margin: 6px 0 0; font-size: 0.8rem; color: var(--ink-soft); }
+      .group-row {
+        width: 100%; min-height: 56px;
+        display: flex; align-items: center; gap: 12px;
+        padding: 8px 10px; margin-bottom: 8px;
+        border: 1.5px solid var(--line); border-radius: 12px;
+        background: var(--bg); text-align: start;
+      }
+      .group-row .group-tile { width: 64px; height: 64px; border-radius: 12px; }
+      .group-row .group-tile svg { width: 30px; height: 30px; }
+      .group-row b { flex: 1; font-size: 0.98rem; overflow-wrap: anywhere; }
+      .group-row span { font-size: 0.82rem; color: var(--accent-strong); font-weight: 700; }
+      .sheet-sub { margin: -6px 0 14px; color: var(--ink-soft); font-size: 0.9rem; }
+      .sheet-actions { display: flex; gap: 10px; margin-top: 18px; }
+      .btn-primary {
+        flex: 1; min-height: 52px;
+        border: none; border-radius: 12px;
+        background: var(--accent); color: #fff;
+        font-size: 1rem; font-weight: 700;
+      }
+      @media (prefers-color-scheme: dark) { .btn-primary { color: #06231d; background: var(--accent-strong); } }
+      .btn-ghost {
+        min-height: 52px; padding: 0 20px;
+        border: 1.5px solid var(--line); border-radius: 12px;
+        background: transparent; font-weight: 600;
+      }
+      .btn-danger {
+        flex: 1; min-height: 52px;
+        border: none; border-radius: 12px;
+        background: var(--danger); color: #fff;
+        font-size: 1rem; font-weight: 700;
+      }
+      .confirm-text { color: var(--ink-soft); margin: 0 0 4px; }
+      .confirm-text b { color: var(--ink); }
+
+      /* Image lightbox */
+      .lightbox {
+        position: fixed; inset: 0; z-index: 70;
+        background: rgba(8, 18, 15, 0.88);
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 14px; padding: 20px;
+      }
+      .lightbox figure { margin: 0; text-align: center; max-width: 94vw; }
+      .lightbox img {
+        max-width: 94vw; max-height: 76vh;
+        object-fit: contain; background: #fff;
+        border-radius: 16px; box-shadow: var(--shadow);
+      }
+      .lightbox figcaption { margin-top: 12px; color: #e8f1ed; font-weight: 700; font-size: 1.05rem; }
+      .lightbox .btn-ghost { background: var(--surface); min-height: 48px; }
+
+      /* Toast */
+      .toast {
+        position: fixed; bottom: 92px; inset-inline: 0; z-index: 60;
+        display: flex; justify-content: center; pointer-events: none;
+        padding: 0 16px;
+      }
+      .toast span {
+        background: var(--ink); color: var(--bg);
+        padding: 10px 20px; border-radius: 999px;
+        font-size: 0.92rem; font-weight: 600;
+        box-shadow: var(--shadow);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="page-head">
+        <h1>فهرس القطع الإلكترونية</h1>
+      </header>
+
+      <section class="stats" aria-label="ملخص الفهرس">
+        <div class="stat"><b id="statKinds">0</b><span>نوع قطعة</span></div>
+        <div class="stat"><b id="statTotal">0</b><span>إجمالي القطع</span></div>
+        <div class="stat"><b id="statPlaces">0</b><span>مكان تخزين</span></div>
+        <div class="stat"><b id="statValue">0</b><span>القيمة الإجمالية (ريال)</span></div>
+      </section>
+
+      <div class="tools">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="searchInput" type="search" placeholder="ابحث باسم القطعة أو المكان…" aria-label="بحث" autocomplete="off" />
+        </div>
+      </div>
+
+      <main>
+        <div class="list" id="partsList"></div>
+
+        <div class="empty hidden" id="emptyAll">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M3 7l2.5-4h13L21 7"/><path d="M9.5 12h5"/></svg>
+          <h2>الفهرس فارغ</h2>
+          <p>اضغط «إضافة قطعة» وسجّل أول قطعة: اسمها وكمّيتها وسعرها ومكانها.</p>
+        </div>
+
+        <div class="empty hidden" id="emptySearch">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/><path d="M8.5 11h5"/></svg>
+          <h2>لا توجد نتائج</h2>
+          <p>جرّب كلمة بحث مختلفة.</p>
+        </div>
+      </main>
+
+      <div class="backup">
+        <button type="button" id="exportBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>
+          تصدير نسخة احتياطية
+        </button>
+        <label for="importFile">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M4 21h16"/></svg>
+          استيراد نسخة
+        </label>
+        <input id="importFile" type="file" accept="application/json,.json" class="hidden" />
+        <p class="backup-note">بياناتك محفوظة على هذا الجهاز. صدّر نسخة احتياطية من وقت لآخر حتى لا تضيع إذا تغيّر المتصفح أو الجهاز.</p>
+      </div>
+    </div>
+
+    <div class="add-bar">
+      <div class="inner">
+        <button type="button" class="btn-add" id="openAddBtn">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          إضافة قطعة
+        </button>
+      </div>
+    </div>
+
+    <!-- Add / edit sheet -->
+    <div class="overlay hidden" id="formOverlay" role="dialog" aria-modal="true" aria-labelledby="formTitle">
+      <form class="sheet" id="partForm" novalidate>
+        <h2 id="formTitle">إضافة قطعة</h2>
+        <div class="field">
+          <label for="fName">اسم القطعة</label>
+          <input id="fName" type="text" placeholder="مثال: شاشة OLED ‏0.96 بوصة" autocomplete="off" required />
+        </div>
+        <div class="field">
+          <label for="fQty">الكمية</label>
+          <div class="qty-field">
+            <div class="stepper">
+              <button type="button" id="fMinus" aria-label="إنقاص الكمية">−</button>
+              <span class="qty" id="fQtyView">1</span>
+              <button type="button" id="fPlus" aria-label="زيادة الكمية">+</button>
+            </div>
+            <input id="fQty" type="number" inputmode="numeric" min="0" step="1" value="1" aria-label="الكمية رقماً" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="fPrice">سعر القطعة الواحدة (ريال)</label>
+          <input id="fPrice" type="number" inputmode="decimal" min="0" step="any" value="0" placeholder="0" />
+        </div>
+        <div class="total-box" aria-live="polite">
+          <span>السعر الإجمالي التلقائي (الكمية × سعر القطعة)</span>
+          <b><span id="fTotal">0</span> ريال</b>
+        </div>
+        <div class="field">
+          <label for="fPlace">مكان التخزين (المجموعة)</label>
+          <input id="fPlace" type="text" placeholder="مثال: درج ٢ — علبة الشاشات" list="placeList" autocomplete="off" required />
+          <datalist id="placeList"></datalist>
+        </div>
+        <div class="field">
+          <label>صورة المجموعة — من الاستوديو أو ملصق</label>
+          <div class="photo-box">
+            <div class="photo-preview" id="fPhotoPreview"></div>
+            <div class="photo-actions">
+              <label class="btn-photo" for="fPhotoInput">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>
+                اختيار صورة / ملصق
+              </label>
+              <button type="button" class="btn-photo-remove hidden" id="fPhotoRemove">إزالة الصورة</button>
+            </div>
+          </div>
+          <input id="fPhotoInput" type="file" accept="image/*" class="hidden" />
+          <p class="field-hint">اختر صورة من الاستوديو أو ملصقاً يمثّل هذا المكان (مثل صورة الكيس أو العلبة نفسها). الصورة تُحفظ الآن بجودة عالية وتظهر كاملة بدون قص على كل قطعة في المجموعة — واضغط عليها في أي بطاقة لعرضها مكبّرة بوضوح. ملاحظة: الصور المحفوظة من قبل بدقة منخفضة تحتاج إعادة اختيارها مرة واحدة لتظهر بالجودة العالية الجديدة.</p>
+        </div>
+        <div class="field">
+          <label>أو أيقونة جاهزة (تُستخدم إذا لم تختر صورة)</label>
+          <div class="icon-grid" id="fIconGrid" role="group" aria-label="اختيار أيقونة المجموعة"></div>
+        </div>
+        <div class="sheet-actions">
+          <button type="submit" class="btn-primary" id="saveBtn">حفظ البيانات</button>
+          <button type="button" class="btn-ghost" id="cancelFormBtn">إلغاء</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Save confirm -->
+    <div class="overlay hidden" id="saveConfirmOverlay" role="alertdialog" aria-modal="true" aria-labelledby="saveConfirmTitle">
+      <div class="sheet">
+        <h2 id="saveConfirmTitle">تأكيد حفظ البيانات</h2>
+        <p class="confirm-text">هل أنت متأكد أنك تريد حفظ البيانات؟</p>
+        <p class="confirm-text">القطعة: <b id="saveConfirmName"></b></p>
+        <div class="sheet-actions">
+          <button type="button" class="btn-primary" id="confirmSaveBtn">نعم، احفظ البيانات</button>
+          <button type="button" class="btn-ghost" id="cancelSaveBtn">إلغاء</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Delete confirm -->
+    <div class="overlay hidden" id="confirmOverlay" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <div class="sheet">
+        <h2 id="confirmTitle">حذف القطعة؟</h2>
+        <p class="confirm-text">سيتم حذف <b id="confirmName"></b> من الفهرس نهائياً.</p>
+        <div class="sheet-actions">
+          <button type="button" class="btn-danger" id="confirmDeleteBtn">نعم، احذف</button>
+          <button type="button" class="btn-ghost" id="cancelDeleteBtn">إلغاء</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Group icons sheet -->
+    <div class="overlay hidden" id="iconOverlay" role="dialog" aria-modal="true" aria-labelledby="iconTitle">
+      <div class="sheet">
+        <h2 id="iconTitle">صور وأيقونات المجموعات</h2>
+        <p class="sheet-sub" id="iconSub">اختر مجموعة (مكان تخزين) لتعيين صورتها من الاستوديو أو ملصق، أو تغيير أيقونتها.</p>
+        <input id="gPhotoInput" type="file" accept="image/*" class="hidden" />
+        <div id="iconSheetBody"></div>
+        <div class="sheet-actions">
+          <button type="button" class="btn-ghost" id="iconBackBtn" style="flex:1">رجوع للمجموعات</button>
+          <button type="button" class="btn-primary" id="closeIconsBtn">تم</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Enlarged group image -->
+    <div class="lightbox hidden" id="imageOverlay" role="dialog" aria-modal="true" aria-label="صورة المجموعة مكبّرة">
+      <figure id="lightboxFigure">
+        <figcaption id="lightboxCaption"></figcaption>
+      </figure>
+      <button type="button" class="btn-ghost" id="closeLightboxBtn">إغلاق</button>
+    </div>
+
+    <div class="toast hidden" id="toast"><span id="toastText"></span></div>
+
+    <script>
+      (function () {
+        "use strict";
+        var KEY = "lotfi-parts-index-v1";
+        var ICON_KEY = "lotfi-parts-group-icons-v1";
+        var IMG_KEY = "lotfi-parts-group-images-v1";
+        var IMG_DATA_RE = /^data:image\/(png|jpeg|gif|webp);base64,[A-Za-z0-9+/=]+$/;
+        function isValidImageData(v) {
+          return typeof v === "string" && IMG_DATA_RE.test(v);
+        }
+
+        var ICONS = [
+          { key: "box", label: "صندوق", body: '<path d="M21 8l-9-5-9 5v8l9 5 9-5V8Z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/>' },
+          { key: "bag", label: "كيس", body: '<path d="M6 7h12l1.2 14H4.8L6 7Z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/>' },
+          { key: "drawer", label: "درج", body: '<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"/><path d="M10 13h4"/>' },
+          { key: "shelf", label: "رف", body: '<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/>' },
+          { key: "folder", label: "مجلد", body: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/>' },
+          { key: "chip", label: "شريحة", body: '<rect x="6" y="6" width="12" height="12" rx="2"/><rect x="10" y="10" width="4" height="4"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>' },
+          { key: "screen", label: "شاشة", body: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>' },
+          { key: "capacitor", label: "مكثف", body: '<path d="M2 12h6M16 12h6"/><path d="M8 5v14M16 5v14"/>' },
+          { key: "cable", label: "كيبل", body: '<path d="M9 2v6M15 2v6"/><path d="M6 8h12v3a6 6 0 0 1-12 0V8Z"/><path d="M12 17v5"/>' },
+          { key: "battery", label: "بطارية", body: '<rect x="2" y="8" width="17" height="9" rx="2"/><path d="M22 11v3"/><path d="M6.5 11v3M10.5 11v3M14.5 11v3"/>' },
+          { key: "bulb", label: "ليد", body: '<path d="M9 18h6M10 22h4"/><path d="M12 2a6.5 6.5 0 0 0-3.8 11.8c.8.6 1.3 1.3 1.5 2.2h4.6c.2-.9.7-1.6 1.5-2.2A6.5 6.5 0 0 0 12 2Z"/>' },
+          { key: "tools", label: "أدوات", body: '<path d="M14.7 6.3a4.6 4.6 0 0 0-6.1 6.1L3 18l3 3 5.6-5.6a4.6 4.6 0 0 0 6.1-6.1L14 13l-3-3 3.7-3.7Z"/>' },
+          { key: "gear", label: "محرك", body: '<circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/>' }
+        ];
+        function iconBody(key) {
+          for (var i = 0; i < ICONS.length; i++) if (ICONS[i].key === key) return ICONS[i].body;
+          return ICONS[0].body;
+        }
+        function iconSvg(key) {
+          return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + iconBody(key) + "</svg>";
+        }
+
+        var parts = load();
+        var groupIcons = loadIcons();
+        var groupImages = loadImages();
+        var activePlace = "الكل";
+        var query = "";
+        var editingId = null;
+        var pendingDeleteId = null;
+        var pendingSave = null;
+        var formIconKey = "box";
+        var formPhotoData = null;
+        var formPhotoDirty = false;
+        var pickerPhotoData = null;
+        var iconSheetPlace = null;
+
+        var listEl = document.getElementById("partsList");
+        var searchEl = document.getElementById("searchInput");
+        var emptyAllEl = document.getElementById("emptyAll");
+        var emptySearchEl = document.getElementById("emptySearch");
+        var formOverlay = document.getElementById("formOverlay");
+        var confirmOverlay = document.getElementById("confirmOverlay");
+        var saveConfirmOverlay = document.getElementById("saveConfirmOverlay");
+        var form = document.getElementById("partForm");
+        var fName = document.getElementById("fName");
+        var fQty = document.getElementById("fQty");
+        var fQtyView = document.getElementById("fQtyView");
+        var fPlace = document.getElementById("fPlace");
+        var fPrice = document.getElementById("fPrice");
+        var fTotal = document.getElementById("fTotal");
+        var fIconGrid = document.getElementById("fIconGrid");
+        var fPhotoPreview = document.getElementById("fPhotoPreview");
+        var fPhotoInput = document.getElementById("fPhotoInput");
+        var fPhotoRemove = document.getElementById("fPhotoRemove");
+        var gPhotoInput = document.getElementById("gPhotoInput");
+        var iconOverlay = document.getElementById("iconOverlay");
+        var iconSheetBody = document.getElementById("iconSheetBody");
+        var iconSub = document.getElementById("iconSub");
+        var iconBackBtn = document.getElementById("iconBackBtn");
+        var toastEl = document.getElementById("toast");
+        var toastText = document.getElementById("toastText");
+        var toastTimer = null;
+
+        function load() {
+          try {
+            var raw = localStorage.getItem(KEY);
+            if (!raw) return [];
+            var arr = JSON.parse(raw);
+            if (!Array.isArray(arr)) return [];
+            return arr.filter(function (p) {
+              return p && typeof p.name === "string" && typeof p.place === "string" && isFinite(p.qty);
+            }).map(function (p) {
+              return { id: String(p.id || uid()), name: p.name, place: p.place, qty: Math.max(0, Math.floor(p.qty)), price: isFinite(p.price) ? Math.max(0, Number(p.price)) : 0 };
+            });
+          } catch (e) { return []; }
+        }
+        function loadIcons() {
+          try {
+            var raw = localStorage.getItem(ICON_KEY);
+            if (!raw) return {};
+            var obj = JSON.parse(raw);
+            return obj && typeof obj === "object" && !Array.isArray(obj) ? obj : {};
+          } catch (e) { return {}; }
+        }
+        function saveIcons() {
+          try { localStorage.setItem(ICON_KEY, JSON.stringify(groupIcons)); } catch (e) {}
+        }
+        function loadImages() {
+          try {
+            var raw = localStorage.getItem(IMG_KEY);
+            if (!raw) return {};
+            var obj = JSON.parse(raw);
+            if (!obj || typeof obj !== "object" || Array.isArray(obj)) return {};
+            var out = {};
+            Object.keys(obj).forEach(function (k) {
+              if (isValidImageData(obj[k])) out[k] = obj[k];
+            });
+            return out;
+          } catch (e) { return {}; }
+        }
+        function saveImages() {
+          try { localStorage.setItem(IMG_KEY, JSON.stringify(groupImages)); return true; }
+          catch (e) { return false; }
+        }
+        function groupImage(place) {
+          var v = groupImages[place];
+          return isValidImageData(v) ? v : null;
+        }
+        function groupVisual(place, chipSize) {
+          var img = groupImage(place);
+          if (img) return '<img src="' + img + '" alt="" />';
+          return iconSvg(groupIcon(place));
+        }
+        function processImageFile(file, done) {
+          if (!file) return;
+          if (file.type && file.type.indexOf("image/") !== 0) { toast("اختر ملف صورة"); return; }
+          var reader = new FileReader();
+          reader.onload = function () {
+            var img = new Image();
+            img.onload = function () {
+              try {
+                var max = 1024;
+                var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+                var scale = Math.min(1, max / Math.max(w, h));
+                var cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
+                var canvas = document.createElement("canvas");
+                canvas.width = cw; canvas.height = ch;
+                var ctx = canvas.getContext("2d");
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = "high";
+                var keepPng = file.type === "image/png" || file.type === "image/webp" || file.type === "image/gif";
+                if (!keepPng) { ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, cw, ch); }
+                ctx.drawImage(img, 0, 0, cw, ch);
+                var data = keepPng ? canvas.toDataURL("image/png") : canvas.toDataURL("image/jpeg", 0.92);
+                done(data);
+              } catch (e) { toast("تعذّرت قراءة الصورة"); }
+            };
+            img.onerror = function () { toast("تعذّرت قراءة الصورة"); };
+            img.src = String(reader.result);
+          };
+          reader.onerror = function () { toast("تعذّرت قراءة الصورة"); };
+          reader.readAsDataURL(file);
+        }
+        function groupIcon(place) {
+          var k = groupIcons[place];
+          for (var i = 0; i < ICONS.length; i++) if (ICONS[i].key === k) return k;
+          return "box";
+        }
+        function save() {
+          try { localStorage.setItem(KEY, JSON.stringify(parts)); } catch (e) {}
+        }
+        function fmt(n) {
+          return Number(n || 0).toLocaleString("en-US", { maximumFractionDigits: 2 });
+        }
+        function uid() {
+          return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+        }
+        function esc(s) {
+          return String(s).replace(/[&<>"']/g, function (c) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+          });
+        }
+        function places() {
+          var seen = {}, out = [];
+          parts.forEach(function (p) { if (!seen[p.place]) { seen[p.place] = 1; out.push(p.place); } });
+          return out.sort(function (a, b) { return a.localeCompare(b, "ar"); });
+        }
+        function toast(msg) {
+          toastText.textContent = msg;
+          toastEl.classList.remove("hidden");
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(function () { toastEl.classList.add("hidden"); }, 2200);
+        }
+
+        function render() {
+          // stats
+          var total = parts.reduce(function (s, p) { return s + p.qty; }, 0);
+          var totalValue = parts.reduce(function (s, p) { return s + p.qty * (p.price || 0); }, 0);
+          document.getElementById("statKinds").textContent = parts.length;
+          document.getElementById("statTotal").textContent = total;
+          document.getElementById("statPlaces").textContent = places().length;
+          document.getElementById("statValue").textContent = fmt(totalValue);
+
+          // datalist
+          document.getElementById("placeList").innerHTML = places().map(function (pl) {
+            return '<option value="' + esc(pl) + '"></option>';
+          }).join("");
+
+          // filtered list
+          var q = query.trim();
+          var visible = parts.filter(function (p) {
+            if (activePlace !== "الكل" && p.place !== activePlace) return false;
+            if (q && p.name.indexOf(q) === -1 && p.place.indexOf(q) === -1) return false;
+            return true;
+          }).sort(function (a, b) { return a.name.localeCompare(b.name, "ar"); });
+
+          emptyAllEl.classList.toggle("hidden", parts.length !== 0);
+          emptySearchEl.classList.toggle("hidden", !(parts.length > 0 && visible.length === 0));
+
+          listEl.innerHTML = visible.map(function (p) {
+            var out = p.qty === 0;
+            return (
+              '<article class="part" data-id="' + esc(p.id) + '">' +
+                '<div class="group-tile' + (groupImage(p.place) ? " has-photo" : "") + '" title="' + esc(p.place) + (groupImage(p.place) ? " — اضغط لعرض الصورة مكبّرة بوضوح" : "") + '">' + groupVisual(p.place) + "</div>" +
+                '<div class="part-info">' +
+                  '<div class="part-name">' + esc(p.name) + (out ? '<span class="badge-out">نافدة</span>' : "") + "</div>" +
+                  '<div class="part-meta">الكمية الموجودة: <b>' + p.qty + "</b></div>" +
+                  '<div class="part-meta">سعر الحبة: <b>' + fmt(p.price) + " ريال</b></div>" +
+                  '<div class="part-total">الإجمالي: <b>' + fmt(p.qty * (p.price || 0)) + " ريال</b></div>" +
+                "</div>" +
+                '<div class="part-actions">' +
+                  '<button type="button" class="btn-edit" data-act="edit" aria-label="تعديل ' + esc(p.name) + '">' +
+                    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>' +
+                    "تعديل" +
+                  "</button>" +
+                  '<button type="button" class="icon-btn danger" data-act="del" aria-label="حذف ' + esc(p.name) + '">' +
+                    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>' +
+                  "</button>" +
+                "</div>" +
+              "</article>"
+            );
+          }).join("");
+        }
+
+        function findPart(id) {
+          for (var i = 0; i < parts.length; i++) if (parts[i].id === id) return parts[i];
+          return null;
+        }
+
+        // list actions (event delegation)
+        listEl.addEventListener("click", function (ev) {
+          var btn = ev.target.closest("button[data-act]");
+          if (!btn) return;
+          var card = btn.closest(".part");
+          var part = card && findPart(card.getAttribute("data-id"));
+          if (!part) return;
+          var act = btn.getAttribute("data-act");
+          if (act === "edit") { openForm(part); }
+          else if (act === "del") {
+            pendingDeleteId = part.id;
+            document.getElementById("confirmName").textContent = part.name;
+            confirmOverlay.classList.remove("hidden");
+          }
+        });
+
+        searchEl.addEventListener("input", function () { query = searchEl.value; render(); });
+
+        // enlarged group image (tap a group photo to see it big and clear)
+        var imageOverlay = document.getElementById("imageOverlay");
+        var lightboxFigure = document.getElementById("lightboxFigure");
+        var lightboxCaption = document.getElementById("lightboxCaption");
+        function openLightbox(src, caption) {
+          if (!isValidImageData(src)) return;
+          var old = lightboxFigure.querySelector("img");
+          if (old) old.remove();
+          var im = document.createElement("img");
+          im.alt = "صورة المجموعة مكبّرة";
+          im.src = src;
+          lightboxFigure.insertBefore(im, lightboxCaption);
+          lightboxCaption.textContent = caption || "";
+          imageOverlay.classList.remove("hidden");
+        }
+        function closeLightbox() {
+          imageOverlay.classList.add("hidden");
+          var old = lightboxFigure.querySelector("img");
+          if (old) old.remove();
+        }
+        document.getElementById("closeLightboxBtn").addEventListener("click", closeLightbox);
+        imageOverlay.addEventListener("click", function (ev) { if (ev.target === imageOverlay) closeLightbox(); });
+        document.addEventListener("click", function (ev) {
+          var tile = ev.target.closest(".part .group-tile.has-photo");
+          if (tile) {
+            var card = tile.closest(".part");
+            var part = card && findPart(card.getAttribute("data-id"));
+            if (part) openLightbox(groupImage(part.place), part.place);
+            return;
+          }
+          var prev = ev.target.closest(".photo-preview img");
+          if (prev) openLightbox(prev.getAttribute("src"), "صورة المجموعة");
+        });
+
+        // form
+        function formQty() {
+          var v = parseInt(fQty.value, 10);
+          return isNaN(v) || v < 0 ? 0 : v;
+        }
+        function formPrice() {
+          var v = parseFloat(fPrice.value);
+          return isNaN(v) || v < 0 ? 0 : v;
+        }
+        function syncQtyView() {
+          fQtyView.textContent = formQty();
+          fTotal.textContent = fmt(formQty() * formPrice());
+        }
+        fQty.addEventListener("input", syncQtyView);
+        fPrice.addEventListener("input", syncQtyView);
+
+        function iconGridHTML(selected) {
+          return ICONS.map(function (ic) {
+            return '<button type="button" class="icon-opt" data-icon="' + ic.key + '" aria-pressed="' + (ic.key === selected) + '" aria-label="' + esc(ic.label) + '">' + iconSvg(ic.key) + "<span>" + esc(ic.label) + "</span></button>";
+          }).join("");
+        }
+        function renderFormIconGrid() { fIconGrid.innerHTML = iconGridHTML(formIconKey); }
+        function renderFormPhoto() {
+          if (formPhotoData) {
+            fPhotoPreview.innerHTML = '<img src="' + formPhotoData + '" alt="صورة المجموعة" />';
+            fPhotoRemove.classList.remove("hidden");
+          } else {
+            fPhotoPreview.innerHTML = iconSvg(formIconKey);
+            fPhotoRemove.classList.add("hidden");
+          }
+        }
+        fPhotoInput.addEventListener("change", function (ev) {
+          var file = ev.target.files && ev.target.files[0];
+          ev.target.value = "";
+          if (!file) return;
+          processImageFile(file, function (data) {
+            formPhotoData = data; formPhotoDirty = true; renderFormPhoto();
+            toast("تم اختيار الصورة — اضغط حفظ لتثبيتها");
+          });
+        });
+        fPhotoRemove.addEventListener("click", function () {
+          formPhotoData = null; formPhotoDirty = true; renderFormPhoto();
+        });
+        fIconGrid.addEventListener("click", function (ev) {
+          var btn = ev.target.closest("button[data-icon]");
+          if (!btn) return;
+          formIconKey = btn.getAttribute("data-icon");
+          renderFormIconGrid();
+          if (!formPhotoData) renderFormPhoto();
+        });
+        fPlace.addEventListener("input", function () {
+          var pl = fPlace.value.trim();
+          if (!pl) return;
+          if (!formPhotoDirty) {
+            formPhotoData = groupImage(pl);
+            formIconKey = groupIcon(pl);
+            renderFormIconGrid(); renderFormPhoto();
+          } else if (groupIcons[pl]) {
+            formIconKey = groupIcon(pl); renderFormIconGrid();
+          }
+        });
+        document.getElementById("fPlus").addEventListener("click", function () {
+          var v = parseInt(fQty.value, 10); if (isNaN(v) || v < 0) v = 0;
+          fQty.value = v + 1; syncQtyView();
+        });
+        document.getElementById("fMinus").addEventListener("click", function () {
+          var v = parseInt(fQty.value, 10); if (isNaN(v) || v <= 0) v = 1;
+          fQty.value = v - 1; syncQtyView();
+        });
+
+        function openForm(part) {
+          editingId = part ? part.id : null;
+          document.getElementById("formTitle").textContent = part ? "تعديل القطعة" : "إضافة قطعة";
+          document.getElementById("saveBtn").textContent = "حفظ البيانات";
+          fName.value = part ? part.name : "";
+          fQty.value = part ? part.qty : 1;
+          fPrice.value = part ? (part.price || 0) : 0;
+          fPlace.value = part ? part.place : "";
+          formIconKey = part ? groupIcon(part.place) : "box";
+          formPhotoData = part ? groupImage(part.place) : null;
+          formPhotoDirty = false;
+          if (fPhotoInput) fPhotoInput.value = "";
+          renderFormIconGrid();
+          renderFormPhoto();
+          syncQtyView();
+          formOverlay.classList.remove("hidden");
+          setTimeout(function () { fName.focus(); }, 60);
+        }
+        function closeForm() { formOverlay.classList.add("hidden"); editingId = null; }
+
+        document.getElementById("openAddBtn").addEventListener("click", function () { openForm(null); });
+        document.getElementById("cancelFormBtn").addEventListener("click", closeForm);
+        formOverlay.addEventListener("click", function (ev) { if (ev.target === formOverlay) closeForm(); });
+
+        form.addEventListener("submit", function (ev) {
+          ev.preventDefault();
+          var name = fName.value.trim();
+          var place = fPlace.value.trim();
+          var qty = parseInt(fQty.value, 10);
+          var price = parseFloat(fPrice.value);
+          if (!name) { toast("اكتب اسم القطعة أولاً"); fName.focus(); return; }
+          if (!place) { toast("اكتب مكان التخزين"); fPlace.focus(); return; }
+          if (isNaN(qty) || qty < 0) qty = 0;
+          if (isNaN(price) || price < 0) price = 0;
+          // Nothing is saved yet — ask for confirmation first.
+          pendingSave = {
+            id: editingId, name: name, place: place, qty: qty, price: price,
+            iconKey: formIconKey, photoData: formPhotoData, photoDirty: formPhotoDirty
+          };
+          document.getElementById("saveConfirmName").textContent = name;
+          saveConfirmOverlay.classList.remove("hidden");
+        });
+
+        // save confirmation: confirm -> persist + back to main list; cancel -> stay in the form
+        document.getElementById("cancelSaveBtn").addEventListener("click", function () {
+          saveConfirmOverlay.classList.add("hidden");
+          pendingSave = null;
+        });
+        saveConfirmOverlay.addEventListener("click", function (ev) {
+          if (ev.target === saveConfirmOverlay) {
+            saveConfirmOverlay.classList.add("hidden");
+            pendingSave = null;
+          }
+        });
+        document.getElementById("confirmSaveBtn").addEventListener("click", function () {
+          if (!pendingSave) { saveConfirmOverlay.classList.add("hidden"); return; }
+          var d = pendingSave;
+          pendingSave = null;
+          groupIcons[d.place] = d.iconKey;
+          saveIcons();
+          if (d.photoDirty || d.photoData) {
+            if (d.photoData) {
+              groupImages[d.place] = d.photoData;
+              if (!saveImages()) toast("الصورة كبيرة — تعذّر حفظها، جرّب صورة أصغر");
+            } else if (d.photoDirty) {
+              delete groupImages[d.place];
+              saveImages();
+            }
+          }
+          if (d.id) {
+            var p = findPart(d.id);
+            if (p) { p.name = d.name; p.place = d.place; p.qty = d.qty; p.price = d.price; }
+          } else {
+            parts.push({ id: uid(), name: d.name, place: d.place, qty: d.qty, price: d.price });
+          }
+          save();
+          saveConfirmOverlay.classList.add("hidden");
+          closeForm();
+          render();
+          toast("تم حفظ البيانات");
+        });
+
+        // delete confirm
+        document.getElementById("cancelDeleteBtn").addEventListener("click", function () {
+          confirmOverlay.classList.add("hidden"); pendingDeleteId = null;
+        });
+        confirmOverlay.addEventListener("click", function (ev) {
+          if (ev.target === confirmOverlay) { confirmOverlay.classList.add("hidden"); pendingDeleteId = null; }
+        });
+        document.getElementById("confirmDeleteBtn").addEventListener("click", function () {
+          if (pendingDeleteId) {
+            parts = parts.filter(function (p) { return p.id !== pendingDeleteId; });
+            save(); render(); toast("تم حذف القطعة");
+          }
+          confirmOverlay.classList.add("hidden"); pendingDeleteId = null;
+        });
+
+        // group icons manager
+        function renderIconList() {
+          iconSheetPlace = null;
+          pickerPhotoData = null;
+          iconBackBtn.classList.add("hidden");
+          iconSub.textContent = "اختر مجموعة (مكان تخزين) لتعيين صورتها أو تغيير أيقونتها.";
+          var pls = places();
+          if (!pls.length) {
+            iconSheetBody.innerHTML = '<p class="confirm-text">لا توجد مجموعات بعد — أضف قطعة أولاً وسيظهر مكان تخزينها هنا.</p>';
+            return;
+          }
+          iconSheetBody.innerHTML = pls.map(function (pl) {
+            var has = !!groupImage(pl);
+            return '<button type="button" class="group-row" data-group="' + esc(pl) + '">' +
+              '<span class="group-tile' + (has ? " has-photo" : "") + '">' + groupVisual(pl) + "</span>" +
+              "<b>" + esc(pl) + "</b><span>" + (has ? "تغيير الصورة" : "تعيين صورة") + "</span></button>";
+          }).join("");
+        }
+        function renderIconPicker(place) {
+          iconSheetPlace = place;
+          pickerPhotoData = groupImage(place);
+          iconBackBtn.classList.remove("hidden");
+          iconSub.textContent = "صورة وأيقونة مجموعة: " + place;
+          var preview = pickerPhotoData
+            ? '<img src="' + pickerPhotoData + '" alt="صورة المجموعة" />'
+            : iconSvg(groupIcon(place));
+          iconSheetBody.innerHTML =
+            '<div class="photo-box" style="margin-bottom:14px">' +
+              '<div class="photo-preview" id="gPhotoPreview">' + preview + "</div>" +
+              '<div class="photo-actions">' +
+                '<label class="btn-photo" for="gPhotoInput">' +
+                  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>' +
+                  "اختيار صورة / ملصق من الاستوديو" +
+                "</label>" +
+                (pickerPhotoData ? '<button type="button" class="btn-photo-remove" id="gPhotoRemove">إزالة الصورة</button>' : "") +
+              "</div>" +
+            "</div>" +
+            '<p class="field-hint" style="margin-bottom:10px">أو اختر أيقونة جاهزة — تُستخدم فقط إذا لم تكن هناك صورة:</p>' +
+            '<div class="icon-grid">' + iconGridHTML(groupIcon(place)) + "</div>";
+          var rm = document.getElementById("gPhotoRemove");
+          if (rm) rm.addEventListener("click", function () {
+            delete groupImages[place]; saveImages(); render();
+            toast("تمت إزالة صورة مجموعة «" + place + "»");
+            renderIconPicker(place);
+          });
+        }
+        gPhotoInput.addEventListener("change", function (ev) {
+          var file = ev.target.files && ev.target.files[0];
+          ev.target.value = "";
+          if (!file || !iconSheetPlace) return;
+          var place = iconSheetPlace;
+          processImageFile(file, function (data) {
+            groupImages[place] = data;
+            if (!saveImages()) { toast("الصورة كبيرة — تعذّر حفظها، جرّب صورة أصغر"); return; }
+            render();
+            toast("تم تعيين صورة مجموعة «" + place + "»");
+            renderIconPicker(place);
+          });
+        });
+        iconSheetBody.addEventListener("click", function (ev) {
+          var row = ev.target.closest("button[data-group]");
+          if (row) { renderIconPicker(row.getAttribute("data-group")); return; }
+          var opt = ev.target.closest("button[data-icon]");
+          if (opt && iconSheetPlace) {
+            groupIcons[iconSheetPlace] = opt.getAttribute("data-icon");
+            saveIcons(); render();
+            toast("تم تعيين أيقونة مجموعة «" + iconSheetPlace + "»");
+            renderIconList();
+          }
+        });
+        iconBackBtn.addEventListener("click", renderIconList);
+        document.getElementById("closeIconsBtn").addEventListener("click", function () {
+          iconOverlay.classList.add("hidden");
+        });
+        iconOverlay.addEventListener("click", function (ev) {
+          if (ev.target === iconOverlay) iconOverlay.classList.add("hidden");
+        });
+
+        // export / import
+        document.getElementById("exportBtn").addEventListener("click", function () {
+          if (!parts.length) { toast("الفهرس فارغ — لا شيء لتصديره"); return; }
+          var blob = new Blob([JSON.stringify({ parts: parts, groupIcons: groupIcons, groupImages: groupImages }, null, 2)], { type: "application/json" });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          a.href = url;
+          a.download = "فهرس-القطع.json";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+          toast("تم تصدير النسخة الاحتياطية");
+        });
+        document.getElementById("importFile").addEventListener("change", function (ev) {
+          var file = ev.target.files && ev.target.files[0];
+          ev.target.value = "";
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function () {
+            try {
+              var parsed = JSON.parse(String(reader.result));
+              var arr = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.parts) ? parsed.parts : null);
+              if (!arr) throw new Error("bad");
+              if (parsed && parsed.groupIcons && typeof parsed.groupIcons === "object" && !Array.isArray(parsed.groupIcons)) {
+                Object.keys(parsed.groupIcons).forEach(function (k) { groupIcons[k] = parsed.groupIcons[k]; });
+                saveIcons();
+              }
+              if (parsed && parsed.groupImages && typeof parsed.groupImages === "object" && !Array.isArray(parsed.groupImages)) {
+                Object.keys(parsed.groupImages).forEach(function (k) {
+                  if (isValidImageData(parsed.groupImages[k])) groupImages[k] = parsed.groupImages[k];
+                });
+                saveImages();
+              }
+              var clean = arr.filter(function (p) {
+                return p && typeof p.name === "string" && p.name.trim() && typeof p.place === "string" && isFinite(p.qty);
+              }).map(function (p) {
+                return { id: uid(), name: p.name.trim(), place: p.place.trim() || "غير محدد", qty: Math.max(0, Math.floor(p.qty)), price: isFinite(p.price) ? Math.max(0, Number(p.price)) : 0 };
+              });
+              if (!clean.length) { toast("الملف لا يحتوي قطعاً صالحة"); return; }
+              parts = parts.concat(clean);
+              save(); render();
+              toast("تم استيراد " + clean.length + " قطعة");
+            } catch (e) { toast("تعذّرت قراءة الملف"); }
+          };
+          reader.readAsText(file);
+        });
+
+        render();
+      })();
+    </script>
+  <script>if("serviceWorker"in navigator){navigator.serviceWorker.register("sw.js").catch(function(){});}</script>
+</body>
+</html>
